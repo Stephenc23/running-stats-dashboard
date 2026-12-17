@@ -3,11 +3,15 @@ import io
 import unittest
 import zipfile
 from datetime import UTC, datetime, timedelta
+from unittest.mock import patch
+from urllib.error import HTTPError
 
 from garmin_fit_sdk import Encoder, Profile
 
 from app.models.run import Run
-from app.services.garmin import Recording, decrypt_key, encrypt_key, measure, read_recording, retry_wait
+from app.services.garmin import (
+    TOKEN_PATH, GarminError, Recording, _request, decrypt_key, encrypt_key, measure, read_recording, retry_wait,
+)
 
 START = datetime(2026, 1, 15, 7, tzinfo=UTC)
 
@@ -89,6 +93,15 @@ class KeyTest(unittest.TestCase):
         encrypted = encrypt_key("my-key")
         self.assertNotIn("my-key", encrypted)
         self.assertEqual(decrypt_key(encrypted), "my-key")
+
+    def test_failed_request_logs_the_answer_but_not_the_key(self):
+        refused = HTTPError("https://garmin.test", 503, "", {}, io.BytesIO(b"down for repairs"))
+        with patch("app.services.garmin.urlopen", side_effect=refused), self.assertLogs("app.services.garmin") as logs:
+            with self.assertRaises(GarminError):
+                _request(TOKEN_PATH, "ApiKey my-key", "POST")
+        self.assertIn("503", logs.output[0])
+        self.assertIn("down for repairs", logs.output[0])
+        self.assertNotIn("my-key", logs.output[0])
 
 
 class RetryWaitTest(unittest.TestCase):

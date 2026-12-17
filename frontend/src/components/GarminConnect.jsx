@@ -50,6 +50,16 @@ export default function GarminConnect() {
 
   if (!status) return loaded.error ? <ErrorNotice>{loaded.error}</ErrorNotice> : <p className="text-muted">Loading…</p>
 
+  if (!status.available && !status.connected) {
+    return (
+      <p className="max-w-prose">
+        Garmin isn’t letting this site connect right now. You can still add a run: open it on{' '}
+        <a href="https://connect.garmin.com/" target="_blank" rel="noreferrer" className="link">Garmin Connect</a> in a
+        browser, choose Export to GPX, and upload the file below.
+      </p>
+    )
+  }
+
   const connect = (e) => {
     e.preventDefault()
     attempt(async () => {
@@ -62,7 +72,7 @@ export default function GarminConnect() {
   const disconnect = () =>
     attempt(async () => {
       await api.delete('/api/garmin')
-      setChanged({ connected: false })
+      setChanged({ available: true, connected: false })
     })
 
   return (

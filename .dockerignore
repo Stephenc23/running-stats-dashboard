@@ -1,5 +1,7 @@
 .git
 .gitignore
+.env
+frontend/.env.local
 .venv
 .venv314
 __pycache__/

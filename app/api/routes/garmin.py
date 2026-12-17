@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import get_current_user
+from app.config import get_settings
 from app.database import get_db
 from app.models.user import User
 from app.schemas.garmin import GarminConnect, GarminStatus, GarminSyncResult
@@ -22,6 +23,7 @@ def _http_error(e: GarminError) -> HTTPException:
 @router.get("", response_model=GarminStatus)
 async def garmin_status(current_user: Annotated[User, Depends(get_current_user)]) -> GarminStatus:
     return GarminStatus(
+        available=get_settings().garmin_available,
         connected=current_user.garmin_key_encrypted is not None,
         synced_at=current_user.garmin_synced_at,
         retry_at=current_user.garmin_retry_at,
@@ -38,7 +40,7 @@ async def connect_garmin(
         await connect(db, current_user, body.api_key)
     except GarminError as e:
         raise _http_error(e)
-    return GarminStatus(connected=True, synced_at=None, retry_at=None)
+    return GarminStatus(available=True, connected=True, synced_at=None, retry_at=None)
 
 
 @router.delete("", status_code=status.HTTP_204_NO_CONTENT)

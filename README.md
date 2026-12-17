@@ -151,6 +151,13 @@ when the dashboard is opened.
 Garmin allows about 100 requests at a time, and each run needs one. A long history therefore arrives in parts: the import
 stops when Garmin says so, remembers its place, and carries on once the wait is over.
 
+Since December 2026 Garmin refuses requests from cloud servers such as Render, so a hosted site can't connect to it and
+offers GPX upload instead. To get your own runs onto it, sync them on your computer and send them on:
+
+1. Create an account with the same email on the live site and in the local app, and connect Garmin in the local app.
+2. Put the live database's connection string in `.env` as `LIVE_DATABASE_URL`.
+3. Run `docker compose up -d live-sync`. It checks every hour while Docker is running.
+
 Garmin offers this API for people reading their own data, not for commercial apps with many users.
 
 ## Environment variables

@@ -1,6 +1,7 @@
 services:
   db:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
@@ -56,6 +57,20 @@ services:
       - db
       - redis
     command: celery -A app.workers.celery_app worker --loglevel=info
+
+  # Sends new Garmin runs to the live site. Start it with: docker compose up -d live-sync
+  live-sync:
+    build: .
+    profiles: ["live"]
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@db:5432/running_stats
+      SECRET_KEY: dev-secret-change-in-production
+      LIVE_DATABASE_URL: ${LIVE_DATABASE_URL:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    command: python -m app.live_sync
 
 volumes:
   pgdata:

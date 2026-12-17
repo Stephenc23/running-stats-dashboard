@@ -38,6 +38,8 @@ function NoRuns({ garmin, sync }) {
     text = `Garmin only allows so many requests at a time. Open this page after ${formatWhen(garmin.retry_at)} to carry on.`
   } else if (garmin?.connected) {
     text = 'Garmin is connected, so your next run will show up here by itself.'
+  } else if (garmin && !garmin.available) {
+    text = 'Upload a GPX file from your watch or running app to see your first run here.'
   }
 
   return (

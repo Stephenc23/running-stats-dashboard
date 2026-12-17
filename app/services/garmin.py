@@ -107,16 +107,18 @@ def _request(path: str, authorization: str, method: str = "GET") -> bytes:
         with urlopen(request, timeout=30) as response:
             return response.read()
     except HTTPError as e:
+        body = e.read(1000)
+        if e.code != 404 or not path.startswith(DOWNLOAD_PATH):  # runs typed in by hand have no file
+            logger.warning("Garmin answered %s to %s: %r", e.code, path.split("?")[0], body[:300])
         if e.code in (401, 403):
             raise GarminKeyError("Garmin didn't accept your key. It may have expired, so create a new one and connect again.")
         if e.code == 404:
             raise GarminNotFound("Garmin Connect has a problem right now. Try again later.")
         if e.code == 429:
-            body = e.read(1000)
-            logger.warning("Garmin limited %s: %r", path.split("?")[0], body)
             raise GarminLimited(datetime.now(UTC) + retry_wait(body, e.headers.get("Retry-After")))
         raise GarminError("Garmin Connect has a problem right now. Try again later.")
-    except (OSError, HTTPProtocolError):
+    except (OSError, HTTPProtocolError) as e:
+        logger.warning("Garmin could not be reached: %r", e)
         raise GarminError("Couldn't reach Garmin Connect. Try again later.")
 
 

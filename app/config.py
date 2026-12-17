@@ -1,4 +1,5 @@
 """Application configuration."""
+import os
 from functools import lru_cache
 from typing import Any, Optional
 
@@ -60,6 +61,8 @@ class Settings(BaseSettings):
 
     # Garmin Connect Personal API (https://personal.connectapi.garmin.cn for accounts in China)
     garmin_api_base_url: str = "https://personal.connectapi.garmin.com"
+    # Garmin refuses requests from cloud servers such as Render
+    garmin_available: bool = "RENDER" not in os.environ
 
     # S3 / object storage (optional)
     s3_endpoint_url: Optional[str] = None

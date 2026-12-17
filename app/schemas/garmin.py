@@ -14,6 +14,7 @@ class GarminConnect(BaseModel):
 class GarminStatus(BaseModel):
     """Whether Garmin is connected, and when every run was last checked."""
 
+    available: bool  # False where Garmin refuses this server
     connected: bool
     synced_at: datetime | None
     retry_at: datetime | None  # Garmin asked us to wait until then
