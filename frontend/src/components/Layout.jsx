@@ -1,5 +1,5 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { setToken } from '../api'
+import { isDemo, setToken } from '../api'
 
 export default function Layout() {
   const navigate = useNavigate()
@@ -14,6 +14,14 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen flex flex-col">
+      {isDemo() && (
+        <div className="bg-ink text-white">
+          <p className="wrap py-2.5">
+            This is a demo with made-up runs.{' '}
+            <Link to="/register" className="font-semibold underline underline-offset-4">Create your own account</Link>
+          </p>
+        </div>
+      )}
       <header className="wrap flex flex-wrap items-center gap-x-8">
         <Link to="/" className="py-3 font-extrabold text-lg tracking-tight" style={{ fontStretch: '115%' }}>
           Running Stats

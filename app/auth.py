@@ -3,7 +3,7 @@ import hashlib
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 import bcrypt
 from jose import JWTError, jwt
@@ -17,6 +17,7 @@ from app.models.user import User
 
 settings = get_settings()
 security = HTTPBearer(auto_error=False)
+DEMO_EMAIL = "demo@running-stats.invalid"
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
@@ -60,6 +61,7 @@ async def user_for_reset_token(db: AsyncSession, token: str) -> User | None:
 
 
 async def get_current_user(
+    request: Request,
     db: Annotated[AsyncSession, Depends(get_db, scope="function")],
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(security)] = None,
 ) -> User:
@@ -83,6 +85,11 @@ async def get_current_user(
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found")
     if payload.get("v") != session_stamp(user):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired token")
+    # Everyone shares the demo account, so nobody gets to change it.
+    if user.email == DEMO_EMAIL and request.method != "GET":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="You can't change anything in the demo. Create your own account to do this."
+        )
     return user
 
 

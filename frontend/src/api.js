@@ -8,10 +8,14 @@ function getToken() {
   return localStorage.getItem('token')
 }
 
-function setToken(token) {
+function setToken(token, demo = false) {
   if (token) localStorage.setItem('token', token)
   else localStorage.removeItem('token')
+  if (demo) localStorage.setItem('demo', '1')
+  else localStorage.removeItem('demo')
 }
+
+const isDemo = () => localStorage.getItem('demo') === '1'
 
 async function request(method, path, body = null, formData = false) {
   const opts = {
@@ -58,4 +62,4 @@ export const api = {
   postForm: (path, formData) => request('POST', path, formData, true),
 }
 
-export { getToken, setToken }
+export { getToken, isDemo, setToken }

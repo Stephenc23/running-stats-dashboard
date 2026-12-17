@@ -129,6 +129,7 @@ linked old Postgres URL. Fix with **one** of these:
 | GET | `/api/runs/{id}` | Run detail with points and splits |
 | POST | `/api/runs/upload-gpx` | Upload GPX file (form field `file`) |
 | GET | `/api/runs/bests` | Personal bests over 1K, 5K, 10K and half marathon, and the longest run |
+| POST | `/api/auth/demo` | Sign in to the read-only demo account, which has made-up runs |
 | PATCH | `/api/runs/{id}` | Rename a run |
 | DELETE | `/api/runs/{id}` | Delete a run |
 | GET / PUT / DELETE | `/api/garmin` | Garmin connection: status, connect with a key, disconnect |

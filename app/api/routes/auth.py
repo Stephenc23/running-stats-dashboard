@@ -22,6 +22,7 @@ from app.models.user import User
 from app.rate_limit import forget, limit
 from app.schemas.auth import ForgotPassword, ResetPassword, Token, UserCreate, UserLogin, UserResponse
 from app.services import email as mail
+from app.services.demo import open_demo
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 settings = get_settings()
@@ -29,6 +30,12 @@ settings = get_settings()
 
 def _login_key(email: str) -> str:
     return f"login:{email.lower()}"
+
+
+def _token(user: User) -> Token:
+    expires = timedelta(minutes=settings.access_token_expire_minutes)
+    access_token = create_access_token(data={"sub": str(user.id), "v": session_stamp(user)}, expires_delta=expires)
+    return Token(access_token=access_token, token_type="bearer", expires_in=settings.access_token_expire_minutes * 60)
 
 
 @router.post("/register", response_model=UserResponse)
@@ -62,13 +69,13 @@ async def login(
     if not user or not await asyncio.to_thread(verify_password, user_in.password, user.hashed_password):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password")
     forget(_login_key(user_in.email))
-    expires = timedelta(minutes=settings.access_token_expire_minutes)
-    access_token = create_access_token(data={"sub": str(user.id), "v": session_stamp(user)}, expires_delta=expires)
-    return Token(
-        access_token=access_token,
-        token_type="bearer",
-        expires_in=settings.access_token_expire_minutes * 60,
-    )
+    return _token(user)
+
+
+@router.post("/demo", response_model=Token)
+async def demo(db: Annotated[AsyncSession, Depends(get_db, scope="function")]) -> Token:
+    """Sign in to the shared, read-only demo account."""
+    return _token(await open_demo(db))
 
 
 @router.post("/forgot-password", status_code=status.HTTP_202_ACCEPTED)
