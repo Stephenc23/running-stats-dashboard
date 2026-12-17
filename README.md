@@ -8,7 +8,8 @@ Backend for a running analytics platform: GPS processing, pace/splits, and perso
 - **Database:** PostgreSQL (async via asyncpg)
 - **Cache / broker:** Redis
 - **Background jobs:** Celery
-- **GPS:** gpxpy, geopy, Shapely
+- **GPS:** gpxpy, garmin-fit-sdk, geopy, Shapely
+- **Maps:** MapLibre with MapTiler satellite photos, or [OpenFreeMap](https://openfreemap.org) streets without a key
 
 ## Setup
 
@@ -80,7 +81,7 @@ A React dashboard runs in the `frontend/` folder. It uses Vite and proxies API r
    npm run dev
    ```
 
-3. Open **http://localhost:5173** in your browser. Sign up or log in, then use Dashboard, Runs, Upload GPX, and Recommendations.
+3. Open **http://localhost:5173** in your browser. Sign up or log in, then use Dashboard, Runs, Training, and Add runs.
 
 ### Frontend on Vercel (with API on Render)
 
@@ -104,7 +105,7 @@ Set these environment variables in Render:
 - `DATABASE_URL` can stay linked, but `DATABASE_EXTERNAL_URL` takes priority
 - `REDIS_URL`
 - `CELERY_BROKER_URL`
-- `SECRET_KEY`
+- `SECRET_KEY` = a long random string (required: the API will not start on Render without it)
 - optional: `RUN_MIGRATIONS=1` (default)
 
 If deploy logs show host like `dpg-xxxx-a` (no `.render.com`), Render is still using a
@@ -124,11 +125,33 @@ linked old Postgres URL. Fix with **one** of these:
 | POST | `/api/auth/register` | Register (email, password, full_name) |
 | POST | `/api/auth/login` | Login → JWT (use in `Authorization: Bearer <token>`) |
 | GET | `/api/runs` | List current user's runs |
-| GET | `/api/runs/dashboard` | Dashboard stats (totals, this week/month) |
+| GET | `/api/runs/dashboard` | Dashboard stats (totals, this week/month, distance per week) |
 | GET | `/api/runs/{id}` | Run detail with points and splits |
 | POST | `/api/runs/upload-gpx` | Upload GPX file (form field `file`) |
+| GET | `/api/runs/bests` | Personal bests over 1K, 5K, 10K and half marathon, and the longest run |
+| PATCH | `/api/runs/{id}` | Rename a run |
 | DELETE | `/api/runs/{id}` | Delete a run |
-| GET | `/api/recommendations` | Personalized training recommendations |
+| GET / PUT / DELETE | `/api/garmin` | Garmin connection: status, connect with a key, disconnect |
+| POST | `/api/garmin/sync` | Import one page of runs from Garmin |
+| GET | `/api/recommendations` | The next run to do, and the recent training it is based on |
+
+## Tests
+
+```bash
+python -m unittest
+```
+
+## Garmin sync
+
+Runs come from Garmin's [Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api). Each user
+creates a key on [Garmin Connect](https://connect.garmin.com/app/settings/personalApiToken) and pastes it on the Add runs
+page. The key is stored encrypted with `SECRET_KEY`, so changing `SECRET_KEY` means connecting again. New runs are fetched
+when the dashboard is opened.
+
+Garmin allows about 100 requests at a time, and each run needs one. A long history therefore arrives in parts: the import
+stops when Garmin says so, remembers its place, and carries on once the wait is over.
+
+Garmin offers this API for people reading their own data, not for commercial apps with many users.
 
 ## Environment variables
 
@@ -137,6 +160,9 @@ See `.env.example`. Main ones:
 - `DATABASE_URL` – PostgreSQL URL with `+asyncpg` for the API.
 - `REDIS_URL` / `CELERY_BROKER_URL` – Redis for cache and Celery.
 - `SECRET_KEY` – Used for JWT signing; set a strong value in production.
+- `BREVO_API_KEY`, `EMAIL_FROM`, `FRONTEND_URL` – Password reset emails. Until they are set, people can't reset a password.
+- `VITE_CONTACT_EMAIL` – Contact address shown on the privacy page (frontend).
+- `VITE_MAPTILER_KEY` – Satellite photos on the run map (frontend, see `frontend/.env.example`). Free for personal use.
 
 ## License
 

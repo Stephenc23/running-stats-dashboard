@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api, setToken } from '../api'
+import AuthPage from '../components/AuthPage'
+import Field from '../components/Field'
 
 export default function Login() {
   const navigate = useNavigate()
@@ -14,7 +16,7 @@ export default function Login() {
     setError('')
     setLoading(true)
     try {
-      const res = await api.post('/api/auth/login', { email, password, full_name: null })
+      const res = await api.post('/api/auth/login', { email, password })
       setToken(res.access_token)
       navigate('/')
     } catch (err) {
@@ -25,52 +27,32 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 bg-surface-950">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <span className="text-5xl" aria-hidden>🏃</span>
-          <h1 className="mt-4 text-2xl font-bold text-white">Running Stats</h1>
-          <p className="mt-1 text-slate-400">Sign in to your account</p>
-        </div>
-        <form onSubmit={handleSubmit} className="card space-y-5">
-          {error && (
-            <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-sm">
-              {error}
-            </div>
-          )}
-          <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1.5">Email</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="input"
-              placeholder="you@example.com"
-              required
-              autoComplete="email"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1.5">Password</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="input"
-              placeholder="••••••••"
-              required
-              autoComplete="current-password"
-            />
-          </div>
-          <button type="submit" disabled={loading} className="btn-primary w-full py-3">
-            {loading ? 'Signing in…' : 'Sign in'}
-          </button>
-          <p className="text-center text-slate-400 text-sm">
-            Don't have an account?{' '}
-            <Link to="/register" className="text-brand-400 hover:text-brand-300 font-medium">Sign up</Link>
-          </p>
-        </form>
-      </div>
-    </div>
+    <AuthPage title="Sign in" error={error} onSubmit={handleSubmit}>
+      <Field
+        id="email"
+        label="Email"
+        type="email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        required
+        autoComplete="email"
+      />
+      <Field
+        id="password"
+        label="Password"
+        type="password"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        required
+        autoComplete="current-password"
+      />
+      <button type="submit" disabled={loading} className="btn w-full py-3">
+        {loading ? 'Signing in…' : 'Sign in'}
+      </button>
+      <p><Link to="/forgot-password" className="link">Forgot your password?</Link></p>
+      <p className="text-muted">
+        New here? <Link to="/register" className="link text-ink">Create an account</Link>
+      </p>
+    </AuthPage>
   )
 }

@@ -2,21 +2,42 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Keeps the header still when moving between short and long pages. */
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
-  @apply bg-surface-950 text-slate-200 antialiased min-h-screen;
+  @apply bg-white text-ink antialiased min-h-screen;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 
 @layer components {
-  .card {
-    @apply bg-surface-900/80 border border-slate-700/50 rounded-xl p-6 shadow-xl;
+  .wrap {
+    @apply max-w-5xl w-full mx-auto px-4 sm:px-6;
   }
-  .btn-primary {
-    @apply inline-flex items-center justify-center px-5 py-2.5 rounded-lg font-medium bg-brand-500 text-white hover:bg-brand-600 focus:ring-2 focus:ring-brand-500/50 transition-colors;
+  .page {
+    @apply wrap py-10 sm:py-14;
   }
-  .btn-secondary {
-    @apply inline-flex items-center justify-center px-5 py-2.5 rounded-lg font-medium bg-slate-700 text-slate-200 hover:bg-slate-600 focus:ring-2 focus:ring-slate-500/50 transition-colors;
+  .title {
+    @apply text-3xl sm:text-4xl font-bold tracking-tight text-balance;
+  }
+  /* Narrow, heavy numerals, like a race bib. */
+  .figure {
+    font-stretch: 75%;
+    @apply font-bold leading-none;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center px-5 py-2.5 rounded font-semibold bg-ink text-white hover:bg-black disabled:opacity-40 transition-colors;
+  }
+  .link {
+    @apply font-semibold underline decoration-line decoration-2 underline-offset-4 hover:decoration-ink;
   }
   .input {
-    @apply w-full px-4 py-2.5 rounded-lg bg-slate-800/80 border border-slate-600 text-slate-100 placeholder-slate-500 focus:border-brand-500 focus:ring-1 focus:ring-brand-500/50 outline-none transition-colors;
+    @apply w-full px-3 py-2.5 rounded bg-white border border-[#8a9095] placeholder-muted focus:border-ink;
   }
 }

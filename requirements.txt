@@ -1,6 +1,6 @@
 # FastAPI & server
-fastapi==0.116.1
-uvicorn==0.35.0
+fastapi==0.168.2
+uvicorn==0.58.0
 
 # Database
 sqlalchemy[asyncio]==2.0.44
@@ -14,13 +14,15 @@ celery[redis]==5.5.3
 
 # GPS / geospatial
 gpxpy==1.6.2
+garmin-fit-sdk==21.223.0
 shapely==2.1.2
 geopy==2.4.1
 
 # Auth & validation
-python-jose[cryptography]==3.3.0
+python-jose[cryptography]==3.5.0
 bcrypt==4.1.2
-python-multipart==0.0.9
+cryptography==51.0.1
+python-multipart==0.0.36
 
 # Config & env
 pydantic==2.12.4

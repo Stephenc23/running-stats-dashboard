@@ -2,11 +2,15 @@
 from app.schemas.auth import Token, TokenData, UserCreate, UserResponse
 from app.schemas.run import (
     RunCreate,
+    RunUpdate,
     RunResponse,
     RunSummary,
     RunPointResponse,
     SplitResponse,
     DashboardStats,
+    PersonalBest,
+    PersonalBests,
+    WeeklyDistance,
 )
 
 __all__ = [
@@ -15,9 +19,13 @@ __all__ = [
     "UserCreate",
     "UserResponse",
     "RunCreate",
+    "RunUpdate",
     "RunResponse",
     "RunSummary",
     "RunPointResponse",
     "SplitResponse",
     "DashboardStats",
+    "PersonalBest",
+    "PersonalBests",
+    "WeeklyDistance",
 ]

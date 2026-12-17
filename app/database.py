@@ -33,7 +33,11 @@ class Base(DeclarativeBase):
 
 
 async def get_db() -> AsyncGenerator[AsyncSession, None]:
-    """Dependency that yields an async database session."""
+    """Dependency that yields an async database session.
+
+    Use it as Depends(get_db, scope="function"). Without the scope, FastAPI answers before this commits,
+    so people could be told something was saved when it wasn't.
+    """
     async with AsyncSessionLocal() as session:
         try:
             yield session

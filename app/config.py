@@ -51,6 +51,16 @@ class Settings(BaseSettings):
     algorithm: str = "HS256"
     access_token_expire_minutes: int = 60 * 24  # 24 hours
 
+    # Email for password resets. Off until both are set.
+    brevo_api_key: str = ""
+    email_from: str = ""
+    brevo_api_url: str = "https://api.brevo.com/v3/smtp/email"
+    # Where the links in emails lead
+    frontend_url: str = "http://localhost:5173"
+
+    # Garmin Connect Personal API (https://personal.connectapi.garmin.cn for accounts in China)
+    garmin_api_base_url: str = "https://personal.connectapi.garmin.com"
+
     # S3 / object storage (optional)
     s3_endpoint_url: Optional[str] = None
     s3_bucket: str = "running-stats-uploads"

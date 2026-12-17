@@ -3,7 +3,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
-from sqlalchemy import DateTime, Float, ForeignKey, Integer, Numeric, String, func
+from sqlalchemy import JSON, BigInteger, DateTime, Float, ForeignKey, Integer, Numeric, String, UniqueConstraint, false, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -16,6 +16,7 @@ class Run(Base):
     """A single run/activity with metadata and computed stats."""
 
     __tablename__ = "runs"
+    __table_args__ = (UniqueConstraint("user_id", "garmin_id", name="uq_runs_user_garmin"),)
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
@@ -34,6 +35,11 @@ class Run(Base):
     # Raw file reference (optional)
     source_file: Mapped[str | None] = mapped_column(String(512), nullable=True)
     raw_data_stored: Mapped[bool] = mapped_column(default=False, nullable=False)
+    garmin_id: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    # Distance is the watch's estimate, not GPS.
+    treadmill: Mapped[bool] = mapped_column(server_default=false(), nullable=False)
+    # Seconds by metres, such as {"5000": 1478.0}. Null until measured.
+    best_times: Mapped[dict[str, float] | None] = mapped_column(JSON(none_as_null=True), nullable=True)
 
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
@@ -47,6 +53,15 @@ class Run(Base):
     splits: Mapped[list["Split"]] = relationship(
         "Split", back_populates="run", order_by="Split.split_index", cascade="all, delete-orphan"
     )
+
+
+class DeletedGarminRun(Base):
+    """A synced run the user deleted, so the next sync doesn't bring it back."""
+
+    __tablename__ = "deleted_garmin_runs"
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    garmin_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=False)
 
 
 class RunPoint(Base):

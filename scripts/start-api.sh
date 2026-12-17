@@ -32,6 +32,17 @@ if os.getenv("RENDER") and is_incomplete_render_host(host):
         file=sys.stderr,
     )
     sys.exit(1)
+
+secret = os.getenv("SECRET_KEY", "").strip()
+# The placeholders are public in this repo, so anyone could forge a login with them.
+if os.getenv("RENDER") and (
+    not secret or secret.startswith(("change-me", "dev-secret-change"))
+):
+    print(
+        "ERROR: Set SECRET_KEY to a long random string in Render's Environment tab.",
+        file=sys.stderr,
+    )
+    sys.exit(1)
 PY
 
 if [ "${RUN_MIGRATIONS:-1}" = "1" ]; then
