@@ -14,6 +14,7 @@ engine = create_async_engine(
     settings.database_url,
     echo=settings.database_echo,
     future=True,
+    pool_pre_ping=True,  # hosted databases close connections that sit idle
     connect_args=asyncpg_connect_args(settings.database_url),
 )
 

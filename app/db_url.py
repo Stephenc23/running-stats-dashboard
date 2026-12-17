@@ -44,13 +44,13 @@ def raw_database_url_from_env() -> str:
 
 
 def strip_asyncpg_unsupported_query_params(url: str) -> str:
-    """Remove query params asyncpg.connect() does not accept (e.g. sslmode)."""
+    """Remove query params asyncpg.connect() does not accept (Render and Neon add some)."""
     parsed = urlparse(url)
     if not parsed.query:
         return url
 
     params = parse_qs(parsed.query, keep_blank_values=True)
-    for key in ("sslmode", "sslrootcert", "sslcert", "sslkey"):
+    for key in ("sslmode", "sslrootcert", "sslcert", "sslkey", "channel_binding"):
         params.pop(key, None)
 
     new_query = urlencode(params, doseq=True) if params else ""
@@ -95,8 +95,8 @@ def is_incomplete_render_host(host: str | None) -> bool:
 
 
 def asyncpg_connect_args(database_url: str) -> dict:
-    """Render external Postgres requires SSL (via connect_args, not sslmode URL param)."""
+    """Hosted Postgres requires SSL (via connect_args, not sslmode URL param)."""
     host = database_hostname(database_url) or ""
-    if "render.com" in host or "render.com" in database_url:
+    if host.endswith((".render.com", ".neon.tech")):
         return {"ssl": True}
     return {}
